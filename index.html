@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Christmas Wish Tree</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: #fff; min-height: 100vh; overflow-x: hidden;
+    background: linear-gradient(180deg, #0b1026 0%, #16204a 45%, #2a3566 70%, #e8eefc 70.2%, #f7faff 100%);
+  }
+  .moon { position: fixed; top: 24px; right: 28px; font-size: 52px; filter: drop-shadow(0 0 24px #ffeeb0); z-index: 0; }
+  .snow { position: fixed; top: -10px; color: #fff; pointer-events: none; z-index: 3; animation: fall linear infinite; opacity: .9; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  header { position: relative; z-index: 5; text-align: center; padding: 18px 12px 0; }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 46px); text-shadow: 0 3px 18px rgba(0,0,0,.55); }
+  .sub { margin: 6px 0 0; opacity: .95; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+  .badge { position: fixed; top: 14px; left: 14px; z-index: 20; background: rgba(255,255,255,.94); color: #17301f;
+    padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .ownerBtn { position: fixed; right: 14px; bottom: 14px; z-index: 20; border: 0; border-radius: 999px;
+    padding: 9px 13px; background: rgba(20,20,35,.72); color: #fff; cursor: pointer; }
+  .zoom { position: fixed; right: 14px; top: 86px; z-index: 20; display: grid; gap: 8px; }
+  .zoom button { width: 42px; height: 42px; border-radius: 50%; border: 0; font-size: 22px; cursor: pointer;
+    background: rgba(255,255,255,.94); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .scene { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 8px 10px 110px; }
+  .treeScaler { transition: transform .35s ease; transform-origin: 50% 65%; }
+  .treeWrap { position: relative; width: min(92vw, 520px); height: min(118vw, 640px); }
+  .treeWrap.shaking { animation: shakeTree .12s ease-in-out 18 alternate; }
+  @keyframes shakeTree { from { transform: rotate(-2.4deg) translateX(-5px); } to { transform: rotate(2.4deg) translateX(5px); } }
+  .star { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 8; background: none; border: 0;
+    font-size: 58px; cursor: pointer; filter: drop-shadow(0 0 18px gold); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: translateX(-50%) scale(1.14) rotate(8deg); } }
+  .layer { position: absolute; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #2e9e57, #14532d);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 20px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.28)); }
+  .l1 { top: 7%; width: 46%; height: 30%; z-index: 1; }
+  .l2 { top: 25%; width: 66%; height: 34%; z-index: 2; }
+  .l3 { top: 45%; width: 88%; height: 38%; z-index: 3; }
+  .trunk { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); width: 54px; height: 74px;
+    background: linear-gradient(90deg, #6b3f22, #96613a, #6b3f22); border-radius: 8px; z-index: 1; }
+  .presents { position: absolute; left: 50%; bottom: -2%; transform: translateX(-50%); font-size: 42px; z-index: 6; white-space: nowrap; }
+  .light { position: absolute; width: 10px; height: 10px; border-radius: 50%; z-index: 5; animation: twinkle 1s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: .35; transform: scale(.75); } to { opacity: 1; transform: scale(1.25); } }
+  body.disco .light { animation: disco .18s linear infinite; }
+  @keyframes disco { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+  .ornament { position: absolute; z-index: 10; transform: translate(-50%, -50%); text-align: center; width: 74px; }
+  .ornament::before { content: ""; display: block; width: 2px; height: 18px; margin: 0 auto; background: rgba(255,215,120,.9); }
+  .toyBtn { border: 0; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,255,255,.18) 42%, rgba(0,0,0,.08));
+    width: 54px; height: 54px; border-radius: 50%; font-size: 34px; cursor: pointer; line-height: 1;
+    box-shadow: 0 8px 18px rgba(0,0,0,.32), inset 0 -6px 12px rgba(0,0,0,.14); animation: sway 2.6s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  .treeWrap.shaking .toyBtn { animation: bounceToy .16s ease-in-out infinite alternate; }
+  @keyframes bounceToy { from { transform: translateY(-7px) rotate(-16deg) scale(1.08); } to { transform: translateY(7px) rotate(16deg) scale(.96); } }
+  .ornament.spotlight .toyBtn { outline: 4px solid gold; box-shadow: 0 0 0 10px rgba(255,215,0,.35), 0 0 42px gold; }
+  .namePill { display: inline-block; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    margin-top: 2px; background: #fff; color: #222; font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.25); cursor: pointer; }
+  .heartBtn { position: absolute; right: 0; top: 24px; width: 26px; height: 26px; border-radius: 50%; border: 0;
+    background: #fff; cursor: pointer; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.28); padding: 0; }
+  .heartBtn small { font-size: 10px; font-weight: 800; }
+  .controls { position: fixed; left: 0; right: 0; bottom: 18px; z-index: 25; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 0 12px; }
+  .bigBtn { border: 0; border-radius: 999px; padding: 15px 22px; font-size: 17px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 12px 28px rgba(0,0,0,.35); }
+  .wishBtn { background: linear-gradient(135deg, #ffcf4d, #ff8a3d); color: #3a1c00; }
+  .shakeBtn { background: linear-gradient(135deg, #ff4d6d, #b5179e); color: #fff; }
+  .hint { position: relative; z-index: 5; text-align: center; font-weight: 700; color: #17301f; margin-top: 4px; }
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(8,10,28,.62); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .overlay.open { display: flex; }
+  .card { background: #fffaf0; color: #222; width: min(94vw, 460px); max-height: 90vh; overflow: auto; border-radius: 24px;
+    padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.45); position: relative; }
+  .card h2 { margin: 0 34px 8px 0; }
+  .closeX { position: absolute; right: 14px; top: 12px; border: 0; background: #eee; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 17px; }
+  label { display: block; font-weight: 800; margin: 14px 0 6px; }
+  input, textarea { width: 100%; border: 2px solid #e5d9bd; border-radius: 14px; padding: 12px; font: inherit; background: #fff; }
+  textarea { min-height: 96px; resize: vertical; }
+  .picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .pick { border: 2px solid #eee0bd; background: #fff; border-radius: 16px; padding: 8px 2px; cursor: pointer; font-size: 24px; }
+  .pick span { display: block; font-size: 10px; font-weight: 800; margin-top: 2px; }
+  .pick.selected { border-color: #ff8a3d; background: #fff1d6; transform: scale(1.05); }
+  .colors { display: flex; gap: 10px; }
+  .swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #ddd; cursor: pointer; }
+  .swatch.selected { box-shadow: 0 0 0 4px #ff8a3d; transform: scale(1.12); }
+  .submit { width: 100%; margin-top: 18px; border: 0; border-radius: 999px; padding: 15px; font-size: 16px; font-weight: 900;
+    background: linear-gradient(135deg, #22a35a, #14713c); color: #fff; cursor: pointer; }
+  .bigToy { font-size: 76px; text-align: center; }
+  .wishText { font-size: 19px; line-height: 1.55; background: #fff; border-radius: 16px; padding: 16px; white-space: pre-wrap; word-break: break-word; }
+  .muted { color: #777; font-size: 13px; }
+  .ownerItem { background: #fff; border-radius: 16px; padding: 13px; margin: 10px 0; }
+  .deleteBtn { border: 0; background: #ffe1e1; color: #a40000; border-radius: 999px; padding: 7px 11px; font-weight: 800; cursor: pointer; }
+  #banner { position: fixed; left: 50%; top: 38%; transform: translate(-50%,-50%) scale(.6); z-index: 80; display: none;
+    background: linear-gradient(135deg, #d90429, #ff8a3d); padding: 18px 24px; border-radius: 24px; font-size: clamp(24px,7vw,44px);
+    font-weight: 1000; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,.45); }
+  #banner.show { display: block; animation: popBanner .45s cubic-bezier(.2,1.8,.4,1) forwards; }
+  @keyframes popBanner { to { transform: translate(-50%,-50%) scale(1) rotate(-2deg); } }
+  #santa { position: fixed; top: 70px; left: -220px; z-index: 70; font-size: 46px; white-space: nowrap; pointer-events: none; }
+  #santa.fly { animation: fly 3.2s ease-in-out forwards; }
+  @keyframes fly { to { transform: translateX(calc(100vw + 320px)) translateY(-34px); } }
+  .confetti { position: fixed; z-index: 75; pointer-events: none; font-size: 22px; animation: burst 2.4s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(720deg); opacity: 0; } }
+  #toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 85; display: none;
+    background: rgba(15,18,38,.94); padding: 12px 16px; border-radius: 999px; font-weight: 800; max-width: 92vw; text-align: center; }
+  .welcomeCard { text-align: center; }
+  .welcomeTree { font-size: 92px; line-height: 1.1; }
+</style>
+</head>
+<body>
+<div class="moon">🌕</div>
+<div class="badge" id="counter">0 wishes on the tree 🎄</div>
+<div class="zoom"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></div>
+
+<header>
+  <h1>🎄 The Christmas Wish Tree</h1>
+  <p class="sub">Hang your wish on the tree... tap a balloon to read the wish inside ✨</p>
+</header>
+
+<main class="scene">
+  <div class="treeScaler" id="treeScaler">
+    <div class="treeWrap" id="treeWrap">
+      <button class="star" id="starBtn" aria-label="Shake the tree">⭐</button>
+      <div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div>
+      <div class="trunk"></div>
+      <div id="lights"></div>
+      <div id="ornaments"></div>
+      <div class="presents">🎁 🎁 🧸 🎁</div>
+    </div>
+  </div>
+  <p class="hint">Tap a toy to read the wish 🎈 &nbsp;•&nbsp; Tap ♡ to like it</p>
+</main>
+
+<div class="controls">
+  <button class="bigBtn wishBtn" id="openWish">✨ Make a Wish</button>
+  <button class="bigBtn shakeBtn" id="shakeBtn">🫨 Shake the Tree!</button>
+</div>
+<button class="ownerBtn" id="ownerBtn">🎅 Owner View</button>
+
+<div class="overlay open" id="welcome">
+  <div class="card welcomeCard">
+    <div class="welcomeTree">🎄</div>
+    <h2 style="margin-right:0">Welcome to Wish Tree</h2>
+    <p><b>Create a collaborative tree!</b><br>Hang your wish and leave a message.<br>Invite your friends to leave wishes too.</p>
+    <button class="submit" id="beginBtn">Let's begin</button>
+  </div>
+</div>
+
+<div class="overlay" id="wishOverlay">
+  <div class="card">
+    <button class="closeX" data-close="wishOverlay">✕</button>
+    <h2>💌 Letter to Santa</h2>
+    <label>Your name</label>
+    <input id="nameInput" placeholder="e.g. Nokashi" maxlength="30">
+    <label>What do you wish for this Christmas?</label>
+    <textarea id="wishInput" placeholder="Dear Santa, I wish for..." maxlength="500"></textarea>
+    <label>Pick your toy ornament</label>
+    <div class="picker" id="toyPicker"></div>
+    <label>Pick a color</label>
+    <div class="colors" id="colorPicker"></div>
+    <button class="submit" id="submitWish">Hang My Wish on the Tree 🎄</button>
+  </div>
+</div>
+
+<div class="overlay" id="readOverlay">
+  <div class="card">
+    <button class="closeX" data-close="readOverlay">✕</button>
+    <div class="bigToy" id="readToy">🎈</div>
+    <h2 id="readName" style="text-align:center;margin-right:0"></h2>
+    <div class="wishText" id="readWish"></div>
+    <p class="muted" id="readMeta" style="text-align:center"></p>
+    <button class="submit" data-close="readOverlay">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="ownerOverlay">
+  <div class="card">
+    <button class="closeX" data-close="ownerOverlay">✕</button>
+    <h2>🎅 Owner View</h2>
+    <div id="ownerLock">
+      <label>Enter owner code</label>
+      <input id="ownerCode" type="password" inputmode="numeric" placeholder="Secret code">
+      <button class="submit" id="unlockBtn">Unlock</button>
+      <p class="muted" id="ownerError"></p>
+    </div>
+    <div id="ownerList" style="display:none"></div>
+  </div>
+</div>
+
+<div id="banner">🎄 MERRY CHRISTMAS! 🎄</div>
+<div id="santa">🦌🛷🎅 Ho Ho Ho!</div>
+<div id="toast"></div>
+
+<script>
+const OWNER_CODE = "1225";
+const TOYS = [["🐰","Bunny"],["🦉","Owl"],["🦈","Shark"],["🐧","Penguin"],["🦭","Seal"],["🐍","Snake"],["🐴","Horse"],["🦌","Reindeer"],["⛄","Snowman"],["🔴","Bauble"]];
+const COLORS = ["#ef476f","#ffd166","#4cc9f0","#ff8fab","#9b5de5","#e9ecef"];
+const SLOTS = [[50,20],[38,29],[62,29],[30,39],[50,38],[70,39],[24,50],[42,50],[60,50],[76,50],[18,62],[34,62],[50,61],[66,62],[82,62],[26,74],[43,74],[58,74],[74,74],[35,84],[52,84],[67,84],[50,30],[28,72],[72,72],[44,68],[57,43],[36,45]];
+let selectedToy = "🐰", selectedColor = COLORS[0], zoom = 1, combo = 0, comboTimer = null;
+
+function loadWishes() {
+  try {
+    const saved = localStorage.getItem("christmasWishTreeWishes");
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return [
+    { id: Date.now()+1, name: "Nokashi", wish: "Merry Christmas everyone! I wish this tree fills up with wishes 🎄", toy: "🦉", color: "#ffd166", likes: 3, createdAt: new Date().toISOString() },
+    { id: Date.now()+2, name: "Pari", wish: "I wish for lots of happiness and chocolate cake 🍰", toy: "🐰", color: "#ff8fab", likes: 2, createdAt: new Date().toISOString() },
+    { id: Date.now()+3, name: "Santa", wish: "Ho Ho Ho! Be kind, be happy, and shake the tree 🫨", toy: "🦌", color: "#ef476f", likes: 5, createdAt: new Date().toISOString() }
+  ];
+}
+let wishes = loadWishes();
+function saveWishes() { try { localStorage.setItem("christmasWishTreeWishes", JSON.stringify(wishes)); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3200); }
+
+function makeSnow() {
+  for (let i = 0; i < 55; i++) {
+    const s = document.createElement("div"); s.className = "snow"; s.textContent = "❄";
+    s.style.left = Math.random()*100 + "vw"; s.style.fontSize = (10 + Math.random()*16) + "px";
+    s.style.animationDuration = (6 + Math.random()*8) + "s"; s.style.animationDelay = (-Math.random()*10) + "s";
+    document.body.appendChild(s);
+  }
+}
+function makeLights() {
+  const box = document.getElementById("lights"); const cols = ["#ff595e","#ffca3a","#8ac926","#1982c4","#ff8fab","#ffffff"];
+  SLOTS.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "light";
+    d.style.left = (p[0] + (i % 2 ? 5 : -5)) + "%"; d.style.top = (p[1] + 4) + "%";
+    d.style.background = cols[i % cols.length]; d.style.boxShadow = "0 0 14px " + cols[i % cols.length];
+    d.style.animationDelay = (i * .12) + "s"; box.appendChild(d);
+  });
+}
+function render() {
+  saveWishes();
+  document.getElementById("counter").textContent = wishes.length + " wishes on the tree 🎄";
+  const box = document.getElementById("ornaments"); box.innerHTML = "";
+  wishes.forEach((w, i) => {
+    const slot = SLOTS[i % SLOTS.length];
+    const wrap = document.createElement("div"); wrap.className = "ornament"; wrap.dataset.id = w.id;
+    wrap.style.left = slot[0] + "%"; wrap.style.top = slot[1] + "%";
+    wrap.innerHTML = '<button class="toyBtn" style="background:radial-gradient(circle at 35% 30%, #ffffff, ' + esc(w.color || "#ef476f") + ' 72%)">' + esc(w.toy || "🔴") + '</button>' +
+      '<button class="heartBtn" aria-label="Like">♡' + (w.likes ? '<small>' + w.likes + '</small>' : '') + '</button><br>' +
+      '<span class="namePill">' + esc(w.name) + '</span>';
+    wrap.querySelector(".toyBtn").onclick = () => openWish(w);
+    wrap.querySelector(".namePill").onclick = () => openWish(w);
+    wrap.querySelector(".heartBtn").onclick = (e) => { e.stopPropagation(); w.likes = (w.likes || 0) + 1; render(); toast("❤️ Liked " + w.name + "'s wish!"); };
+    box.appendChild(wrap);
+  });
+}
+function openWish(w) {
+  document.getElementById("readToy").textContent = w.toy || "🎈";
+  document.getElementById("readName").textContent = w.name;
+  document.getElementById("readWish").textContent = w.wish;
+  document.getElementById("readMeta").textContent = "❤️ " + (w.likes || 0) + " likes • " + new Date(w.createdAt).toLocaleString();
+  document.getElementById("readOverlay").classList.add("open");
+}
+function buildPickers() {
+  const tp = document.getElementById("toyPicker");
+  TOYS.forEach(([emoji, label]) => {
+    const b = document.createElement("button"); b.className = "pick" + (emoji === selectedToy ? " selected" : "");
+    b.innerHTML = emoji + "<span>" + label + "</span>";
+    b.onclick = () => { selectedToy = emoji; buildPickers(); }; tp.appendChild(b);
+  });
+  const cp = document.getElementById("colorPicker"); cp.innerHTML = "";
+  COLORS.forEach(c => {
+    const b = document.createElement("button"); b.className = "swatch" + (c === selectedColor ? " selected" : "");
+    b.style.background = c; b.onclick = () => { selectedColor = c; buildPickers(); }; cp.appendChild(b);
+  });
+  tp.querySelectorAll(".pick").forEach((el, i) => el.classList.toggle("selected", TOYS[i][0] === selectedToy));
+}
+function confettiBurst(n) {
+  const icons = ["❄️","⭐","❤️","🎉","✨","🎈"];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div"); c.className = "confetti"; c.textContent = icons[i % icons.length];
+    c.style.left = (35 + Math.random()*30) + "vw"; c.style.top = (38 + Math.random()*18) + "vh";
+    c.style.setProperty("--x", (Math.random()*640 - 320) + "px");
+    c.style.setProperty("--y", (Math.random()*520 - 160) + "px");
+    document.body.appendChild(c); setTimeout(() => c.remove(), 2500);
+  }
+}
+function jingle() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 1108, 1318, 1760].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(.12, ctx.currentTime + i*.13);
+      g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + i*.13 + .35);
+      o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i*.13); o.stop(ctx.currentTime + i*.13 + .4);
+    });
+  } catch (e) {}
+}
+function shakeTree() {
+  combo++; clearTimeout(comboTimer); comboTimer = setTimeout(() => combo = 0, 4200);
+  const tree = document.getElementById("treeWrap"), banner = document.getElementById("banner"), santa = document.getElementById("santa");
+  tree.classList.remove("shaking"); void tree.offsetWidth; tree.classList.add("shaking");
+  document.body.classList.add("disco"); jingle(); confettiBurst(55 + combo * 30);
+  banner.textContent = combo >= 3 ? "🔥 CRAZY MODE x" + combo + " 🔥" : "🎄 MERRY CHRISTMAS! 🎄";
+  banner.classList.remove("show"); void banner.offsetWidth; banner.classList.add("show");
+  santa.classList.remove("fly"); void santa.offsetWidth; santa.classList.add("fly");
+  setTimeout(() => { tree.classList.remove("shaking"); document.body.classList.remove("disco"); banner.classList.remove("show"); }, 2600);
+  setTimeout(() => {
+    if (!wishes.length) { toast("Hang a wish first, then shake again 🎈"); return; }
+    const pick = wishes[Math.floor(Math.random() * wishes.length)];
+    document.querySelectorAll(".ornament").forEach(el => el.classList.toggle("spotlight", String(pick.id) === el.dataset.id));
+    toast("✨ Santa picked " + pick.name + "'s wish! Tap it to read");
+    setTimeout(() => document.querySelectorAll(".spotlight").forEach(el => el.classList.remove("spotlight")), 3600);
+  }, 2700);
+}
+function renderOwner() {
+  const list = document.getElementById("ownerList");
+  list.innerHTML = "<p><b>" + wishes.length + " wishes total</b></p>" + wishes.slice().reverse().map(w =>
+    '<div class="ownerItem"><b>' + esc(w.toy || "🎈") + " " + esc(w.name) + '</b> ❤️ ' + (w.likes || 0) +
+    '<p>' + esc(w.wish) + '</p><p class="muted">' + new Date(w.createdAt).toLocaleString() + '</p>' +
+    '<button class="deleteBtn" data-del="' + w.id + '">Delete</button></div>').join("");
+  list.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    if (confirm("Delete this wish?")) { wishes = wishes.filter(w => String(w.id) !== b.dataset.del); render(); renderOwner(); }
+  });
+}
+
+document.getElementById("beginBtn").onclick = () => document.getElementById("welcome").classList.remove("open");
+document.getElementById("openWish").onclick = () => document.getElementById("wishOverlay").classList.add("open");
+document.getElementById("shakeBtn").onclick = shakeTree;
+document.getElementById("starBtn").onclick = shakeTree;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"));
+document.querySelectorAll(".overlay").forEach(o => o.addEventListener("click", e => { if (e.target === o && o.id !== "welcome") o.classList.remove("open"); }));
+document.getElementById("submitWish").onclick = () => {
+  const name = document.getElementById("nameInput").value.trim();
+  const wish = document.getElementById("wishInput").value.trim();
+  if (!name || !wish) { alert("Name aur wish dono likho dudee 🎄"); return; }
+  wishes.push({ id: Date.now(), name, wish, toy: selectedToy, color: selectedColor, likes: 0, createdAt: new Date().toISOString() });
+  document.getElementById("nameInput").value = ""; document.getElementById("wishInput").value = "";
+  document.getElementById("wishOverlay").classList.remove("open"); render(); confettiBurst(70); jingle();
+  toast("Your wish is on the tree! Merry Christmas, " + name + " 🎅");
+};
+document.getElementById("ownerBtn").onclick = () => document.getElementById("ownerOverlay").classList.add("open");
+document.getElementById("unlockBtn").onclick = () => {
+  if (document.getElementById("ownerCode").value === OWNER_CODE) {
+    document.getElementById("ownerLock").style.display = "none";
+    document.getElementById("ownerList").style.display = "block"; renderOwner();
+  } else document.getElementById("ownerError").textContent = "Wrong code, Santa is watching 👀";
+};
+document.getElementById("zoomIn").onclick = () => { zoom = Math.min(1.55, zoom + .15); document.getElementById("treeScaler").style.transform = "scale(" + zoom + ")"; };
+document.getElementById("zoomOut").onclick = () => { zoom = Math.max(.72, zoom - .15); document.getElementById("treeScaler").style.transform = "scale(" + zoom + ")"; };
+
+makeSnow(); makeLights(); buildPickers(); render();
+</script>
+</body>
+</html>
